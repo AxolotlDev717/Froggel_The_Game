@@ -8,21 +8,22 @@ public class GrapplingHook : MonoBehaviour
     [SerializeField] private LineRenderer rope;
     [SerializeField] private Rigidbody2D rb2d;
 
-    
+
 
     [Header("Atributos")]
-    [SerializeField] private float grappleLenght;
-    [SerializeField] private float RadiusInPlayer;
+    [SerializeField] private float grappleLength;
+    [SerializeField] private float grappleRange;
+    [SerializeField] private float reelSpeed;
     [SerializeField] private float swingForce;
 
-    //public static event Action<bool> OnIsGrappled;
-    //public static event Action<bool> OnGrappleReleased;
+    public static event Action<bool> OnIsGrappled;
+    public static event Action<bool> OnGrappleReleased;
     private float horizontalInput;
     private Collider2D[] detected;
     private Vector3 grapplePoint;
     private DistanceJoint2D joint;
     private bool isGrappled;
-    //private bool isGrappleReleased;
+    private bool isGrappleReleased;
 
     void Start()
     {
@@ -42,36 +43,36 @@ public class GrapplingHook : MonoBehaviour
             horizontalInput = 0;
         }
 
-        if (Input.GetMouseButtonDown(0)) 
+        if (Input.GetMouseButtonDown(0))
         {
-            if (!isGrappled && Physics2D.OverlapCircle(transform.position, RadiusInPlayer, grappleLayer))
+            if (!isGrappled && Physics2D.OverlapCircle(transform.position, grappleRange, grappleLayer))
             {
                 NearestDetector();
 
                 if (detected != null && detected.Length > 0)
                 {
                     HookLogic();
-                    //OnIsGrappled?.Invoke(isGrappled);
+                    OnIsGrappled?.Invoke(isGrappled);
 
-                    //isGrappleReleased = false;
-                    //OnGrappleReleased?.Invoke(isGrappleReleased);
+                    isGrappleReleased = false;
+                    OnGrappleReleased?.Invoke(isGrappleReleased);
                 }
             }
 
         }
 
-        if (Input.GetMouseButtonUp(0) && isGrappled) 
+        if (Input.GetMouseButtonUp(0) && isGrappled)
         {
             joint.enabled = false;
             rope.enabled = false;
             detected = null;
 
             isGrappled = false;
-            //OnIsGrappled?.Invoke(isGrappled);
+            OnIsGrappled?.Invoke(isGrappled);
 
-            //isGrappleReleased = true;
-            //OnGrappleReleased?.Invoke(isGrappleReleased);
-            
+            isGrappleReleased = true;
+            OnGrappleReleased?.Invoke(isGrappleReleased);
+
         }
 
         if (rope.enabled)
@@ -84,6 +85,7 @@ public class GrapplingHook : MonoBehaviour
     {
         if (isGrappled)
         {
+            if (joint.distance > grappleLength) joint.distance = Mathf.MoveTowards(joint.distance, grappleLength, reelSpeed * Time.fixedDeltaTime);
             Vector2 radial = (transform.position - grapplePoint).normalized;
             Vector2 tangent = new Vector2(-radial.y, radial.x);
             rb2d.AddForce(tangent * swingForce * horizontalInput);
@@ -92,20 +94,22 @@ public class GrapplingHook : MonoBehaviour
     private void HookLogic()
     {
         joint.connectedAnchor = grapplePoint;
-        joint.enabled = true;
+        joint.maxDistanceOnly = true;
         joint.distance = Vector2.Distance(transform.position, grapplePoint);
+        joint.enabled = true;
+        
 
         rope.enabled = true;
         rope.SetPosition(0, grapplePoint);
         rope.SetPosition(1, transform.position);
 
-        
+
         isGrappled = true;
     }
 
     private void NearestDetector()
     {
-        detected = Physics2D.OverlapCircleAll(transform.position, RadiusInPlayer, grappleLayer);
+        detected = Physics2D.OverlapCircleAll(transform.position, grappleRange, grappleLayer);
         float minDistance = Mathf.Infinity;
 
         foreach (Collider2D obj in detected)
@@ -123,6 +127,6 @@ public class GrapplingHook : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.green;
-        Gizmos.DrawWireSphere(transform.position, RadiusInPlayer);
+        Gizmos.DrawWireSphere(transform.position, grappleRange);
     }
 }
