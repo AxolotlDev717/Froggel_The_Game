@@ -23,7 +23,7 @@ public class WallController : MonoBehaviour
 
 
     private float xInput;
-    private bool inWall;
+    public bool inWall { get; private set; }
     private bool inFloor;
     private bool isJumping;
     public bool isSliding { get; private set; }

@@ -5,16 +5,18 @@ public class PlayerController : MonoBehaviour
     [Header("Referencias")]
     [SerializeField] private Rigidbody2D rb2d;
     [SerializeField] private WallController wallController;
+    
 
 
 
     [Header("Atributos")]
     [SerializeField] private float moveSpeed;
-    [SerializeField] private float acceleration;
-    [SerializeField] private float brakeAcceleration;
 
-
-
+    [Header("Atributos de movimiento Post-gancho")]
+    [SerializeField] private float airAcceleration;
+    [SerializeField] private float airBrakeAcceleration;
+    [SerializeField] private float airDeceleration;
+    [SerializeField] private float maxAirSpeed;
     private bool isGrappled;
     private bool isMomentumActive;
 
@@ -77,7 +79,7 @@ public class PlayerController : MonoBehaviour
     private void PlayerMovement()
     {
         if (isGrappled || wallController.isJumpingOfWall) return;
-
+        if (wallController.inWall) isMomentumActive = false;
         if (!isMomentumActive )
         {
             rb2d.linearVelocity = new Vector2(horizontalInput * moveSpeed, rb2d.linearVelocityY);
@@ -90,24 +92,46 @@ public class PlayerController : MonoBehaviour
 
     private void MoveOfGrapplingHook()
     {
-
+        float deltaTime = Time.deltaTime;
         float velocityX = rb2d.linearVelocityX;
+        
         if (horizontalInput != 0)
         {
-            float targetSpeed = moveSpeed * horizontalInput;
             bool opposing = velocityX * horizontalInput < 0;
-            bool alreadyFaster = !opposing && Mathf.Abs(velocityX) >= moveSpeed;
 
+            float currentAcceleration = opposing ? airBrakeAcceleration : airAcceleration;
 
-            if (opposing)
+            if (opposing || Mathf.Abs(velocityX) < maxAirSpeed)
             {
-                velocityX = Mathf.MoveTowards(velocityX, targetSpeed, brakeAcceleration * Time.fixedDeltaTime);
-            }
-            else if (!alreadyFaster)
-            {
-                velocityX = Mathf.MoveTowards(velocityX, targetSpeed, acceleration * Time.fixedDeltaTime);
+                velocityX += horizontalInput * currentAcceleration * deltaTime;
+                if (!opposing && Mathf.Abs(velocityX) > maxAirSpeed)
+                {
+                    velocityX = Mathf.Sign(velocityX) * maxAirSpeed;
+                }
             }
         }
+        else
+        {
+            velocityX *= Mathf.Exp(-airDeceleration * deltaTime);
+        }
         rb2d.linearVelocity = new Vector2(velocityX, rb2d.linearVelocityY);
+        //float velocityX = rb2d.linearVelocityX;
+        //if (horizontalInput != 0)
+        //{
+        //    float targetSpeed = moveSpeed * horizontalInput;
+        //    bool opposing = velocityX * horizontalInput < 0;
+        //    bool alreadyFaster = !opposing && Mathf.Abs(velocityX) >= moveSpeed;
+
+
+        //    if (opposing)
+        //    {
+        //        velocityX = Mathf.MoveTowards(velocityX, targetSpeed, brakeAcceleration * Time.fixedDeltaTime);
+        //    }
+        //    else if (!alreadyFaster)
+        //    {
+        //        velocityX = Mathf.MoveTowards(velocityX, targetSpeed, acceleration * Time.fixedDeltaTime);
+        //    }
+        //}
+        //rb2d.linearVelocity = new Vector2(velocityX, rb2d.linearVelocityY);
     }
 }
