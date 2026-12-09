@@ -22,12 +22,23 @@ public class GrapplingHook : MonoBehaviour
     private Collider2D[] detected;
     private Vector3 grapplePoint;
     private DistanceJoint2D joint;
-    private bool isGrappled;
+    public bool isGrappled {  get; private set; }
     private bool isGrappleReleased;
 
+    private void Awake()
+    {
+        if (rb2d == null)
+        {
+            rb2d = GetComponent<Rigidbody2D>();
+        }
+
+        if (joint == null)
+        {
+            joint = gameObject.GetComponent<DistanceJoint2D>();
+        }
+    }
     void Start()
     {
-        joint = gameObject.GetComponent<DistanceJoint2D>();
         joint.enabled = false;
         rope.enabled = false;
     }

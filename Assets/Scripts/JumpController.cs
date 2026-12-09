@@ -8,6 +8,7 @@ public class JumpController : MonoBehaviour
     [SerializeField] private Transform floorDetector;
     [SerializeField] private LayerMask JumpLayer;
     [SerializeField] private WallController wallController;
+    [SerializeField] private GlidingController glidingController;
     private float gravityScale;
 
 
@@ -50,10 +51,15 @@ public class JumpController : MonoBehaviour
     {
         isGrappled = value;
     }
-
+    private void Awake()
+    {
+        if (rb2d == null)
+        {
+            rb2d = GetComponent<Rigidbody2D>();
+        }
+    }
     void Start()
     {
-        rb2d = GetComponent<Rigidbody2D>();
         gravityScale = rb2d.gravityScale;
     }
 
@@ -122,7 +128,7 @@ public class JumpController : MonoBehaviour
     }
     private void GravityRegulator()
     {
-        if (wallController.isJumpingOfWall)
+        if (wallController.IsJumpingOfWall || glidingController.isGliding)
         {
             rb2d.gravityScale = gravityScale;
             return;

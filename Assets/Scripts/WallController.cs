@@ -9,6 +9,7 @@ public class WallController : MonoBehaviour
     [SerializeField] private LayerMask JumpLayer;
     [SerializeField] private Transform wallDetector;
     [SerializeField] private AnimationCurve slidingCurve;
+
     [Header("Atributos")]
     [SerializeField] private Vector3 wallDetectorDimensions;
     [SerializeField] private float slidingSpeed;
@@ -19,22 +20,21 @@ public class WallController : MonoBehaviour
     [SerializeField] private float jumpForceWallX;
     [SerializeField] private float jumpForceWallY;
     [SerializeField] private float jumpWallTime;
-    public bool isJumpingOfWall { get; private set; }
-
+    public bool IsJumpingOfWall { get; private set; }
 
     private float xInput;
-    public bool inWall { get; private set; }
+    public bool InWall { get; private set; }
     private bool inFloor;
     private bool isJumping;
     public bool isSliding { get; private set; }
-
     private float slidingTimer;
 
-
-
-    private void Start()
+    private void Awake()
     {
-        rb2d = GetComponent<Rigidbody2D>();
+        if (rb2d == null)
+        {
+            rb2d = GetComponent<Rigidbody2D>();
+        }
     }
 
     private void Update()
@@ -46,7 +46,7 @@ public class WallController : MonoBehaviour
         {
             isJumping = true;
         }
-        if (!jumpController.InFloor && inWall && xInput != 0 )   
+        if (!jumpController.InFloor && InWall && xInput != 0 )   
         {
             isSliding = true;
         }
@@ -55,9 +55,9 @@ public class WallController : MonoBehaviour
     {
         inFloor = jumpController.InFloor;
         
-        inWall = Physics2D.OverlapBox(wallDetector.position, wallDetectorDimensions, 0f, JumpLayer);
+        InWall = Physics2D.OverlapBox(wallDetector.position, wallDetectorDimensions, 0f, JumpLayer);
 
-        if (isSliding && !jumpController.InFloor)
+        if (isSliding && !inFloor)
         {
 
             slidingTimer += Time.fixedDeltaTime;
@@ -66,7 +66,7 @@ public class WallController : MonoBehaviour
 
             float curveValue = slidingCurve.Evaluate(normalizedTime);
 
-            actualSlidingSpeed = Mathf.Lerp(0 , slidingSpeed, curveValue);
+            actualSlidingSpeed = Mathf.Lerp(0.5f , slidingSpeed, curveValue);
 
             rb2d.linearVelocity = new Vector2(rb2d.linearVelocityX, Mathf.Clamp(rb2d.linearVelocityY, -actualSlidingSpeed, float.MaxValue));
         
@@ -75,7 +75,7 @@ public class WallController : MonoBehaviour
             slidingTimer = 0f;
         }
 
-        if (isJumping && inWall && isSliding)
+        if (isJumping && InWall && isSliding)
         {
             OnWallJumping();
             isJumping = false;
@@ -85,16 +85,16 @@ public class WallController : MonoBehaviour
 
     private void OnWallJumping()
     {
-        inWall = false;
+        InWall = false;
         rb2d.linearVelocity = new Vector2(jumpForceWallX * -xInput, jumpForceWallY);
         StartCoroutine(ChangeJumpForce());
     }
 
     IEnumerator ChangeJumpForce()
     {
-        isJumpingOfWall = true;
+        IsJumpingOfWall = true;
         yield return new WaitForSeconds(jumpWallTime);
-        isJumpingOfWall = false;
+        IsJumpingOfWall = false;
     }
 
     private void OnDrawGizmos()
