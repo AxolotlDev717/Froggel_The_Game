@@ -3669,7 +3669,8 @@ MonoBehaviour:
   wallController: {fileID: 1241707019}
   jumpController: {fileID: 1241707015}
   hook: {fileID: 1241707016}
-  glidingSpeed: 1.5
+  glidingSpeed: 2
+  glidingInput: 0
 --- !u!1 &1533420981
 GameObject:
   m_ObjectHideFlags: 0
@@ -3682,6 +3683,7 @@ GameObject:
   - component: {fileID: 1533420983}
   - component: {fileID: 1533420982}
   - component: {fileID: 1533420985}
+  - component: {fileID: 1533420986}
   m_Layer: 0
   m_Name: CinemachineCamera
   m_TagString: Untagged
@@ -3745,7 +3747,7 @@ MonoBehaviour:
     CustomLookAtTarget: 0
   Lens:
     FieldOfView: 60
-    OrthographicSize: 4.3
+    OrthographicSize: 4.72
     NearClipPlane: 0.3
     FarClipPlane: 1000
     Dutch: 0
@@ -3798,6 +3800,18 @@ MonoBehaviour:
     MaxWindowSize: 0
     Padding: 0
   m_LegacyMaxWindowSize: -2
+--- !u!114 &1533420986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1533420981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a8a05de0ac134f4f9d01bef6b9da077, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachinePixelPerfect
 --- !u!1 &1598595633
 GameObject:
   m_ObjectHideFlags: 0
@@ -3856,7 +3870,7 @@ Camera:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 0.9986283
+    width: 1
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
@@ -3920,7 +3934,7 @@ MonoBehaviour:
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
-  m_Dithering: 0
+  m_Dithering: 1
   m_ClearDepth: 1
   m_AllowXRRendering: 1
   m_AllowHDROutput: 1
@@ -3950,7 +3964,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBrain
   ShowDebugText: 0
-  ShowCameraFrustum: 1
+  ShowCameraFrustum: 0
   IgnoreTimeScale: 0
   WorldUpOverride: {fileID: 0}
   ChannelMask: -1
@@ -3983,8 +3997,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.PixelPerfectCamera
   m_ComponentVersion: 1
   m_AssetsPPU: 32
-  m_RefResolutionX: 480
-  m_RefResolutionY: 270
+  m_RefResolutionX: 640
+  m_RefResolutionY: 360
   m_CropFrame: 4
   m_GridSnapping: 0
   m_FilterMode: 0

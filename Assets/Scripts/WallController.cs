@@ -85,7 +85,6 @@ public class WallController : MonoBehaviour
 
     private void OnWallJumping()
     {
-        InWall = false;
         rb2d.linearVelocity = new Vector2(jumpForceWallX * -xInput, jumpForceWallY);
         StartCoroutine(ChangeJumpForce());
     }

@@ -92,7 +92,7 @@ public class PlayerController : MonoBehaviour
 
     private void MoveOfGrapplingHook()
     {
-        float deltaTime = Time.deltaTime;
+        float deltaTime = Time.fixedDeltaTime;
         float velocityX = rb2d.linearVelocityX;
         
         if (horizontalInput != 0)
@@ -115,6 +115,6 @@ public class PlayerController : MonoBehaviour
             velocityX *= Mathf.Exp(-airDeceleration * deltaTime);
         }
         rb2d.linearVelocity = new Vector2(velocityX, rb2d.linearVelocityY);
-        
+
     }
 }

@@ -27,6 +27,9 @@ public class JumpController : MonoBehaviour
     private bool isGrappled;
     private bool isWaitingForLanding;
 
+    [SerializeField] private int extraJumps;
+    public int remainingExtraJump { get; private set; }
+
     private bool isJumping;
     public bool InFloor { get; private set; }
 
@@ -65,16 +68,24 @@ public class JumpController : MonoBehaviour
 
     private void Update()
     {
+        InFloor = Physics2D.OverlapBox(floorDetector.position, boxDimensions, 0f, JumpLayer);
+        if (InFloor || wallController.InWall)
+        {
+            remainingExtraJump = extraJumps;
+        }
         if (Input.GetButtonDown("Jump"))
         {
             JumpBufferCounter = jumpBufferTime;
         }
-
         JumpButtonUp();
     }
     private void FixedUpdate()
     {
         PlayerJump();
+        
+        JumpBufferCounter = Mathf.Max(0f, JumpBufferCounter - Time.fixedDeltaTime);
+        
+        GravityRegulator();
     }
 
     private void PlayerJump()
@@ -82,60 +93,72 @@ public class JumpController : MonoBehaviour
         if (wallController.isSliding)
         {
             rb2d.gravityScale = gravityScale;
-            return; 
+            return;
         }
-        InFloor = Physics2D.OverlapBox(floorDetector.position, boxDimensions, 0f, JumpLayer);
 
+        CheckLanding();
+
+        DoubleJumpLogic();
+    }
+
+    private void CheckLanding()
+    {
         if (InFloor && isWaitingForLanding)
         {
             isWaitingForLanding = false;
             OnJustLanding?.Invoke(InFloor);
         }
+    }
 
-        JumpLogic();
-        GravityRegulator();
-        
-        JumpBufferCounter -= Time.fixedDeltaTime;
+    private void DoubleJumpLogic()
+    {
+        if (JumpBufferCounter <= 0) return;
+
+        if (InFloor)
+        {
+            JumpLogic();
+            return;
+        }
+
+        if (JumpBufferCounter > 0 && remainingExtraJump > 0)
+        {
+            JumpLogic();
+            remainingExtraJump --;
+        }
     }
 
     private void JumpLogic()
     {
-        if (JumpBufferCounter <= 0 || !InFloor) { return; }
-
-        JumpBufferCounter = 0;
-        InFloor = false;
-
         rb2d.linearVelocity = new Vector2(rb2d.linearVelocityX, jumpForce);
 
-        isJumping = true;
+        JumpBufferCounter = 0;
 
+        isJumping = true;
     }
 
     private void JumpButtonUp()
     {
-        if (rb2d.linearVelocityY <= 0) 
+        if (rb2d.linearVelocityY <= 0)
         {
             isJumping = false;
             return;
         }
-
-        if (isJumping && !Input.GetButton("Jump"))
+        if (isJumping && Input.GetButtonUp("Jump"))
         {
             rb2d.linearVelocity = new Vector2(rb2d.linearVelocityX, rb2d.linearVelocityY * jumpMultiplier);
             isJumping = false;
         }
-        
+
+
     }
     private void GravityRegulator()
     {
         if (wallController.IsJumpingOfWall || glidingController.isGliding)
         {
-            rb2d.gravityScale = gravityScale;
             return;
         }
-        bool buttonReleased = !Input.GetButton("Jump");
 
-        if (rb2d.linearVelocityY < 0 && buttonReleased && !InFloor && !isGrappled)
+        if (rb2d.linearVelocityY < 0 && !InFloor && !isGrappled)
         {
             rb2d.gravityScale = gravityScale * gravityMultiplicator;
         }
