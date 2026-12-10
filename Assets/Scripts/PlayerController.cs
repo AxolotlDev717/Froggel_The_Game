@@ -6,9 +6,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Rigidbody2D rb2d;
     [SerializeField] private WallController wallController;
     
-
-
-
     [Header("Atributos")]
     [SerializeField] private float moveSpeed;
 
@@ -50,9 +47,12 @@ public class PlayerController : MonoBehaviour
     {
         isGrappled = value;
     }
-    void Start()
+    private void Awake()
     {
-        rb2d = GetComponent<Rigidbody2D>();
+        if (rb2d == null)
+        {
+            rb2d = GetComponent<Rigidbody2D>();
+        }
     }
 
     void Update()
@@ -78,8 +78,8 @@ public class PlayerController : MonoBehaviour
 
     private void PlayerMovement()
     {
-        if (isGrappled || wallController.isJumpingOfWall) return;
-        if (wallController.inWall) isMomentumActive = false;
+        if (isGrappled || wallController.IsJumpingOfWall) return;
+        if (wallController.InWall) isMomentumActive = false;
         if (!isMomentumActive )
         {
             rb2d.linearVelocity = new Vector2(horizontalInput * moveSpeed, rb2d.linearVelocityY);
@@ -115,23 +115,6 @@ public class PlayerController : MonoBehaviour
             velocityX *= Mathf.Exp(-airDeceleration * deltaTime);
         }
         rb2d.linearVelocity = new Vector2(velocityX, rb2d.linearVelocityY);
-        //float velocityX = rb2d.linearVelocityX;
-        //if (horizontalInput != 0)
-        //{
-        //    float targetSpeed = moveSpeed * horizontalInput;
-        //    bool opposing = velocityX * horizontalInput < 0;
-        //    bool alreadyFaster = !opposing && Mathf.Abs(velocityX) >= moveSpeed;
-
-
-        //    if (opposing)
-        //    {
-        //        velocityX = Mathf.MoveTowards(velocityX, targetSpeed, brakeAcceleration * Time.fixedDeltaTime);
-        //    }
-        //    else if (!alreadyFaster)
-        //    {
-        //        velocityX = Mathf.MoveTowards(velocityX, targetSpeed, acceleration * Time.fixedDeltaTime);
-        //    }
-        //}
-        //rb2d.linearVelocity = new Vector2(velocityX, rb2d.linearVelocityY);
+        
     }
 }
