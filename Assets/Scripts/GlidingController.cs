@@ -8,6 +8,7 @@ public class GlidingController : MonoBehaviour
     [SerializeField] GrapplingHook hook;
     [SerializeField] private float glidingSpeed;
     public bool isGliding { get; private set; }
+    private bool glidingInput;
     private float _initialGravityScale;
     private void Awake()
     {
@@ -20,26 +21,42 @@ public class GlidingController : MonoBehaviour
     {
         _initialGravityScale = rb2d.gravityScale;
     }
-    void Update()   
+    void Update()
     {
-        GlidingLogic();
+        if (jumpController.remainingExtraJump <= 0)
+        {
+            if (Input.GetButtonDown("Jump"))
+            {
+                glidingInput = true;
+            }
+            if (Input.GetButtonUp("Jump"))
+            {
+                glidingInput = false;
+            }
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (hook.isGrappled || jumpController.InFloor || wallController.InWall || wallController.IsJumpingOfWall)
+        {
+            isGliding = false;
+            rb2d.gravityScale = _initialGravityScale;
+            return;
+        }
+        if (glidingInput && rb2d.linearVelocityY <= 0)
+        {
+            isGliding = true;
+            GlidingLogic();
+        }else
+        {
+            isGliding=false;
+        }
     }
 
     private void GlidingLogic()
     {
-        isGliding = false;
-        if (hook.isGrappled || jumpController.InFloor || wallController.InWall) return;
-
-        var glidingInput = Input.GetButton("Jump");
-        if (glidingInput && rb2d.linearVelocityY <= 0)
-        {
-            isGliding = true;
-            rb2d.gravityScale = 0;
-            rb2d.linearVelocity = new Vector2(rb2d.linearVelocityX, -glidingSpeed);
-        }
-        else
-        {
-            rb2d.gravityScale = _initialGravityScale;
-        }
+        rb2d.gravityScale = 0;
+        rb2d.linearVelocity = new Vector2(rb2d.linearVelocityX, -glidingSpeed);
     }
 }
