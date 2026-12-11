@@ -9375,6 +9375,7 @@ GameObject:
   - component: {fileID: 1241707019}
   - component: {fileID: 1241707020}
   - component: {fileID: 1241707021}
+  - component: {fileID: 1241707022}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -9486,9 +9487,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   rb2d: {fileID: 1241707013}
-  wallController: {fileID: 1241707019}
-  jumpController: {fileID: 1241707015}
-  hook: {fileID: 1241707016}
+  state: {fileID: 1241707022}
   moveSpeed: 6
   airAcceleration: 15
   airBrakeAcceleration: 35
@@ -9513,12 +9512,12 @@ MonoBehaviour:
   JumpLayer:
     serializedVersion: 2
     m_Bits: 896
-  wallController: {fileID: 1241707019}
-  playerController: {fileID: 1241707014}
+  state: {fileID: 1241707022}
   jumpForce: 12
   boxDimensions: {x: 0.88, y: 0.08}
   jumpMultiplier: 0.5
   jumpBufferTime: 0.15
+  IsDoubleJumpActive: 0
   extraJumps: 1
 --- !u!114 &1241707016
 MonoBehaviour:
@@ -9527,7 +9526,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1241707010}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6fe5f602aadcfdf4d9efa49953e0f413, type: 3}
   m_Name: 
@@ -9678,13 +9677,13 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1241707010}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8d0a0d38a963e3f46880ad2fdd039361, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  state: {fileID: 1241707022}
   rb2d: {fileID: 1241707013}
-  jumpController: {fileID: 1241707015}
   JumpLayer:
     serializedVersion: 2
     m_Bits: 128
@@ -9745,15 +9744,13 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1241707010}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a664d108d031f144e869ea8ebf80778d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GlidingController
   rb2d: {fileID: 1241707013}
-  wallController: {fileID: 1241707019}
-  jumpController: {fileID: 1241707015}
-  hook: {fileID: 1241707016}
+  state: {fileID: 1241707022}
   glidingSpeed: 2
 --- !u!114 &1241707021
 MonoBehaviour:
@@ -9767,13 +9764,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0aa9cc98b2dda3c44bd675e66f0aeb8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GravityManager
-  playerController: {fileID: 1241707014}
-  jumpController: {fileID: 1241707015}
-  glidingController: {fileID: 1241707020}
-  hook: {fileID: 1241707016}
-  wallController: {fileID: 1241707019}
+  state: {fileID: 1241707022}
   rb2d: {fileID: 1241707013}
   gravityMultiplicator: 1.7
+--- !u!114 &1241707022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1241707010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d91502c2406def47be6838936c43a7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStateManager
+  moveController: {fileID: 1241707014}
+  jumpController: {fileID: 1241707015}
+  wallController: {fileID: 1241707019}
+  glidingController: {fileID: 1241707020}
+  hook: {fileID: 1241707016}
 --- !u!1 &1404466991
 GameObject:
   m_ObjectHideFlags: 0

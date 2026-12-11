@@ -4,8 +4,8 @@ using UnityEngine;
 public class WallController : MonoBehaviour
 {
     [Header("Referencias")]
+    [SerializeField] private PlayerStateManager state;
     [SerializeField] private Rigidbody2D rb2d;
-    [SerializeField] private JumpController jumpController;
     [SerializeField] private LayerMask JumpLayer;
     [SerializeField] private Transform wallDetector;
     [SerializeField] private AnimationCurve slidingCurve;
@@ -20,13 +20,15 @@ public class WallController : MonoBehaviour
     [SerializeField] private float jumpForceWallX;
     [SerializeField] private float jumpForceWallY;
     [SerializeField] private float jumpWallTime;
+
     public bool IsJumpingOfWall { get; private set; }
+    public bool InWall { get; private set; }
+    public bool IsSliding { get; private set; }
 
     private float xInput;
-    public bool InWall { get; private set; }
-    private bool inFloor;
+    
     private bool isJumping;
-    public bool isSliding { get; private set; }
+    
     private float slidingTimer;
 
     private void Awake()
@@ -40,26 +42,24 @@ public class WallController : MonoBehaviour
     private void Update()
     {
         xInput = Input.GetAxisRaw("Horizontal");
-        isSliding = false;
+        IsSliding = false;
 
         if (Input.GetButtonDown("Jump"))
         {
             isJumping = true;
         }
-        if (!jumpController.InFloor && InWall && xInput != 0 )   
+        if (!state.InFloor && InWall && xInput != 0 )   
         {
-            isSliding = true;
+            IsSliding = true;
         }
     }
     private void FixedUpdate()
     {
-        inFloor = jumpController.InFloor;
         
         InWall = Physics2D.OverlapBox(wallDetector.position, wallDetectorDimensions, 0f, JumpLayer);
 
-        if (isSliding && !inFloor)
+        if (IsSliding && !state.InFloor)
         {
-
             slidingTimer += Time.fixedDeltaTime;
 
             float normalizedTime = Mathf.Clamp01(slidingTimer/slidingTime);
@@ -75,7 +75,7 @@ public class WallController : MonoBehaviour
             slidingTimer = 0f;
         }
 
-        if (isJumping && InWall && isSliding)
+        if (isJumping && InWall && IsSliding)
         {
             OnWallJumping();
             isJumping = false;

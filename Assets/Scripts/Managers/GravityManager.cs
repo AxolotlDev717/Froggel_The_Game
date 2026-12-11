@@ -2,11 +2,7 @@ using UnityEngine;
 
 public class GravityManager : MonoBehaviour
 {
-    [SerializeField] private PlayerController playerController;
-    [SerializeField] private JumpController jumpController;
-    [SerializeField] private GlidingController glidingController;
-    [SerializeField] private GrapplingHook hook;
-    [SerializeField] private WallController wallController;
+    [SerializeField] private PlayerStateManager state;
     [SerializeField] private Rigidbody2D rb2d;
     [SerializeField] private float gravityMultiplicator;
 
@@ -21,12 +17,12 @@ public class GravityManager : MonoBehaviour
     }
     private void FixedUpdate()
     {
-        if (hook.IsGrappled || jumpController.InFloor || wallController.InWall || wallController.IsJumpingOfWall || wallController.isSliding)
+        if (state.ShouldUseNormalGravity)
         {
             ApplyGravity(GravityMode.Normal);
         }
         else
-            if (glidingController.isGliding || playerController.IsClimbing)
+            if (state.IsGliding || state.IsClimbing)
             {
                 ApplyGravity(GravityMode.Gravedad0);
             }

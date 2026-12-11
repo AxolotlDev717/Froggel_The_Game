@@ -7,8 +7,7 @@ public class JumpController : MonoBehaviour
     [SerializeField] private Rigidbody2D rb2d;
     [SerializeField] private Transform floorDetector;
     [SerializeField] private LayerMask JumpLayer;
-    [SerializeField] private WallController wallController;
-    [SerializeField] private PlayerController playerController;
+    [SerializeField] private PlayerStateManager state;
 
 
     [Header("Atributos")]
@@ -21,16 +20,18 @@ public class JumpController : MonoBehaviour
     [Range(0, 1)]
     [SerializeField] private float jumpMultiplier;
     [SerializeField] private float jumpBufferTime;
-    public float JumpBufferCounter { get; private set; }
+    private float JumpBufferCounter;
     private bool isWaitingForLanding;
 
+    [Header("Doble Salto")]
+    [SerializeField] private bool IsDoubleJumpActive;
     [SerializeField] private int extraJumps;
     public int RemainingExtraJump { get; private set; }
 
     private bool isJumping;
     public bool InFloor { get; private set; }
 
-    public static event Action<bool> OnJustLanding;
+    public static event Action<bool> OnGroundOrWallContact;
 
     private void OnEnable()
     {
@@ -57,11 +58,13 @@ public class JumpController : MonoBehaviour
     private void Update()
     {
         InFloor = Physics2D.OverlapBox(floorDetector.position, boxDimensions, 0f, JumpLayer);
-        if (InFloor || wallController.InWall)
+        if (InFloor || state.InWall)
         {
+            if (IsDoubleJumpActive)
             RemainingExtraJump = extraJumps;
+            else RemainingExtraJump = 0;
         }
-        if (Input.GetButtonDown("Jump") && !playerController.IsClimbing)
+        if (Input.GetButtonDown("Jump") && !state.IsClimbing)
         {
             JumpBufferCounter = jumpBufferTime;
         }
@@ -76,7 +79,7 @@ public class JumpController : MonoBehaviour
 
     private void PlayerJump()
     {
-        if (wallController.isSliding)
+        if (state.IsSliding)
             return;
 
 
@@ -87,10 +90,10 @@ public class JumpController : MonoBehaviour
 
     private void CheckLanding()
     {
-        if ((InFloor || wallController.InWall) && (isWaitingForLanding))
+        if ((InFloor || state.InWall) && (isWaitingForLanding))
         {
             isWaitingForLanding = false;
-            OnJustLanding?.Invoke(InFloor);
+            OnGroundOrWallContact?.Invoke(InFloor);
         }
     }
 

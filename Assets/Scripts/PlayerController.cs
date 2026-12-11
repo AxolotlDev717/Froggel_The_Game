@@ -4,9 +4,7 @@ public class PlayerController : MonoBehaviour
 {
     [Header("Referencias")]
     [SerializeField] private Rigidbody2D rb2d;
-    [SerializeField] private WallController wallController;
-    [SerializeField] private JumpController jumpController;
-    [SerializeField] private GrapplingHook hook;
+    [SerializeField] private PlayerStateManager state;
 
 
     [Header("Atributos")]
@@ -29,13 +27,13 @@ public class PlayerController : MonoBehaviour
     private void OnEnable()
     {
         GrapplingHook.OnGrappleReleased += InMomentumTime;
-        JumpController.OnJustLanding += InFloor;
+        JumpController.OnGroundOrWallContact += InFloor;
     }
 
     private void OnDisable()
     {
         GrapplingHook.OnGrappleReleased -= InMomentumTime;
-        JumpController.OnJustLanding -= InFloor;
+        JumpController.OnGroundOrWallContact -= InFloor;
     }
     private void InFloor(bool value)
     {
@@ -78,8 +76,8 @@ public class PlayerController : MonoBehaviour
 
     private void PlayerMovement()
     {
-        if (hook.IsGrappled || wallController.IsJumpingOfWall) return;
-        if (wallController.InWall) isMomentumActive = false;
+        if (state.IsGrappled || state.IsJumpingOfWall) return;
+        if (state.InWall) isMomentumActive = false;
         if (!isMomentumActive )
         {
             rb2d.linearVelocity = new Vector2(input.x * moveSpeed, rb2d.linearVelocityY);
@@ -102,7 +100,7 @@ public class PlayerController : MonoBehaviour
             IsClimbing = false;
         }
 
-        if (jumpController.InFloor)
+        if (state.InFloor)
         {
             IsClimbing = false;
         }
