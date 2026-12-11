@@ -22,7 +22,7 @@ public class GrapplingHook : MonoBehaviour
     private Collider2D[] detected;
     private Vector3 grapplePoint;
     private DistanceJoint2D joint;
-    public bool isGrappled {  get; private set; }
+    public bool IsGrappled {  get; private set; }
     private bool isGrappleReleased;
 
     private void Awake()
@@ -45,7 +45,7 @@ public class GrapplingHook : MonoBehaviour
 
     void Update()
     {
-        if (isGrappled)
+        if (IsGrappled)
         {
             horizontalInput = Input.GetAxisRaw("Horizontal");
         }
@@ -56,14 +56,14 @@ public class GrapplingHook : MonoBehaviour
 
         if (Input.GetMouseButtonDown(0))
         {
-            if (!isGrappled && Physics2D.OverlapCircle(transform.position, grappleRange, grappleLayer))
+            if (!IsGrappled && Physics2D.OverlapCircle(transform.position, grappleRange, grappleLayer))
             {
                 NearestDetector();
 
                 if (detected != null && detected.Length > 0)
                 {
                     HookLogic();
-                    OnIsGrappled?.Invoke(isGrappled);
+                    OnIsGrappled?.Invoke(IsGrappled);
 
                     isGrappleReleased = false;
                     OnGrappleReleased?.Invoke(isGrappleReleased);
@@ -72,14 +72,14 @@ public class GrapplingHook : MonoBehaviour
 
         }
 
-        if (Input.GetMouseButtonUp(0) && isGrappled)
+        if (Input.GetMouseButtonUp(0) && IsGrappled)
         {
             joint.enabled = false;
             rope.enabled = false;
             detected = null;
 
-            isGrappled = false;
-            OnIsGrappled?.Invoke(isGrappled);
+            IsGrappled = false;
+            OnIsGrappled?.Invoke(IsGrappled);
 
             isGrappleReleased = true;
             OnGrappleReleased?.Invoke(isGrappleReleased);
@@ -94,7 +94,7 @@ public class GrapplingHook : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (isGrappled)
+        if (IsGrappled)
         {
             if (joint.distance > grappleLength) joint.distance = Mathf.MoveTowards(joint.distance, grappleLength, reelSpeed * Time.fixedDeltaTime);
             Vector2 radial = (transform.position - grapplePoint).normalized;
@@ -115,7 +115,7 @@ public class GrapplingHook : MonoBehaviour
         rope.SetPosition(1, transform.position);
 
 
-        isGrappled = true;
+        IsGrappled = true;
     }
 
     private void NearestDetector()

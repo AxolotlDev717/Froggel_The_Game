@@ -23,7 +23,7 @@ public class GlidingController : MonoBehaviour
     }
     void Update()
     {
-        if (jumpController.remainingExtraJump <= 0)
+        if (jumpController.RemainingExtraJump <= 0)
         {
             if (Input.GetButtonDown("Jump"))
             {
@@ -38,7 +38,7 @@ public class GlidingController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (hook.isGrappled || jumpController.InFloor || wallController.InWall || wallController.IsJumpingOfWall)
+        if (hook.IsGrappled || jumpController.InFloor || wallController.InWall || wallController.IsJumpingOfWall)
         {
             isGliding = false;
             rb2d.gravityScale = _initialGravityScale;

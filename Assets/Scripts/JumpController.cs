@@ -9,7 +9,8 @@ public class JumpController : MonoBehaviour
     [SerializeField] private LayerMask JumpLayer;
     [SerializeField] private WallController wallController;
     [SerializeField] private GlidingController glidingController;
-    private float gravityScale;
+    [SerializeField] private PlayerController playerController;
+    private float _initialGravityScale;
 
 
     [Header("Atributos")]
@@ -28,7 +29,7 @@ public class JumpController : MonoBehaviour
     private bool isWaitingForLanding;
 
     [SerializeField] private int extraJumps;
-    public int remainingExtraJump { get; private set; }
+    public int RemainingExtraJump { get; private set; }
 
     private bool isJumping;
     public bool InFloor { get; private set; }
@@ -63,7 +64,7 @@ public class JumpController : MonoBehaviour
     }
     void Start()
     {
-        gravityScale = rb2d.gravityScale;
+        _initialGravityScale = rb2d.gravityScale;
     }
 
     private void Update()
@@ -71,7 +72,7 @@ public class JumpController : MonoBehaviour
         InFloor = Physics2D.OverlapBox(floorDetector.position, boxDimensions, 0f, JumpLayer);
         if (InFloor || wallController.InWall)
         {
-            remainingExtraJump = extraJumps;
+            RemainingExtraJump = extraJumps;
         }
         if (Input.GetButtonDown("Jump"))
         {
@@ -92,7 +93,7 @@ public class JumpController : MonoBehaviour
     {
         if (wallController.isSliding)
         {
-            rb2d.gravityScale = gravityScale;
+            rb2d.gravityScale = _initialGravityScale;
             return;
         }
 
@@ -120,10 +121,10 @@ public class JumpController : MonoBehaviour
             return;
         }
 
-        if (JumpBufferCounter > 0 && remainingExtraJump > 0)
+        if (JumpBufferCounter > 0 && RemainingExtraJump > 0)
         {
             JumpLogic();
-            remainingExtraJump --;
+            RemainingExtraJump --;
         }
     }
 
@@ -153,18 +154,18 @@ public class JumpController : MonoBehaviour
     }
     private void GravityRegulator()
     {
-        if (wallController.IsJumpingOfWall || glidingController.isGliding)
+        if (wallController.IsJumpingOfWall || glidingController.isGliding || playerController.IsClimbing)
         {
             return;
         }
 
         if (rb2d.linearVelocityY < 0 && !InFloor && !isGrappled)
         {
-            rb2d.gravityScale = gravityScale * gravityMultiplicator;
+            rb2d.gravityScale = _initialGravityScale * gravityMultiplicator;
         }
         else
         {
-            rb2d.gravityScale = gravityScale;
+            rb2d.gravityScale = _initialGravityScale;
         }
     }
 
