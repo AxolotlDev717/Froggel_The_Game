@@ -9,7 +9,7 @@ public class GlidingController : MonoBehaviour
     [SerializeField] private float glidingSpeed;
     public bool isGliding { get; private set; }
     private bool glidingInput;
-    private float _initialGravityScale;
+
     private void Awake()
     {
         if (rb2d == null)
@@ -17,10 +17,7 @@ public class GlidingController : MonoBehaviour
             rb2d = GetComponent<Rigidbody2D>();
         }
     }
-    private void Start()
-    {
-        _initialGravityScale = rb2d.gravityScale;
-    }
+   
     void Update()
     {
         if (jumpController.RemainingExtraJump <= 0)
@@ -29,21 +26,22 @@ public class GlidingController : MonoBehaviour
             {
                 glidingInput = true;
             }
-            if (Input.GetButtonUp("Jump"))
-            {
-                glidingInput = false;
-            }
+            
+        }
+        if (Input.GetButtonUp("Jump") || jumpController.RemainingExtraJump > 0)
+        {
+            glidingInput = false;
         }
     }
 
     private void FixedUpdate()
     {
-        if (hook.IsGrappled || jumpController.InFloor || wallController.InWall || wallController.IsJumpingOfWall)
+        if (hook.IsGrappled || jumpController.InFloor || wallController.InWall || wallController.IsJumpingOfWall || wallController.isSliding )
         {
             isGliding = false;
-            rb2d.gravityScale = _initialGravityScale;
             return;
         }
+
         if (glidingInput && rb2d.linearVelocityY <= 0)
         {
             isGliding = true;
@@ -56,7 +54,7 @@ public class GlidingController : MonoBehaviour
 
     private void GlidingLogic()
     {
-        rb2d.gravityScale = 0;
+        
         rb2d.linearVelocity = new Vector2(rb2d.linearVelocityX, -glidingSpeed);
     }
 }

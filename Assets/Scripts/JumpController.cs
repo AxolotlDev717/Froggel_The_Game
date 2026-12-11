@@ -8,9 +8,7 @@ public class JumpController : MonoBehaviour
     [SerializeField] private Transform floorDetector;
     [SerializeField] private LayerMask JumpLayer;
     [SerializeField] private WallController wallController;
-    [SerializeField] private GlidingController glidingController;
     [SerializeField] private PlayerController playerController;
-    private float _initialGravityScale;
 
 
     [Header("Atributos")]
@@ -22,10 +20,8 @@ public class JumpController : MonoBehaviour
 
     [Range(0, 1)]
     [SerializeField] private float jumpMultiplier;
-    [SerializeField] private float gravityMultiplicator;
     [SerializeField] private float jumpBufferTime;
     public float JumpBufferCounter { get; private set; }
-    private bool isGrappled;
     private bool isWaitingForLanding;
 
     [SerializeField] private int extraJumps;
@@ -38,33 +34,24 @@ public class JumpController : MonoBehaviour
 
     private void OnEnable()
     {
-        GrapplingHook.OnIsGrappled += ChangeGrappledState;
         GrapplingHook.OnGrappleReleased += CheckGroundAfterRelease;
     }
 
     private void OnDisable()
     {
-        GrapplingHook.OnIsGrappled -= ChangeGrappledState;
         GrapplingHook.OnGrappleReleased -= CheckGroundAfterRelease;
     }
     private void CheckGroundAfterRelease(bool value)
     {
         isWaitingForLanding = value;
     }
-    private void ChangeGrappledState(bool value)
-    {
-        isGrappled = value;
-    }
+    
     private void Awake()
     {
         if (rb2d == null)
         {
             rb2d = GetComponent<Rigidbody2D>();
         }
-    }
-    void Start()
-    {
-        _initialGravityScale = rb2d.gravityScale;
     }
 
     private void Update()
@@ -85,17 +72,13 @@ public class JumpController : MonoBehaviour
         PlayerJump();
         
         JumpBufferCounter = Mathf.Max(0f, JumpBufferCounter - Time.fixedDeltaTime);
-        
-        GravityRegulator();
     }
 
     private void PlayerJump()
     {
         if (wallController.isSliding)
-        {
-            rb2d.gravityScale = _initialGravityScale;
             return;
-        }
+
 
         CheckLanding();
 
@@ -104,7 +87,7 @@ public class JumpController : MonoBehaviour
 
     private void CheckLanding()
     {
-        if (InFloor && isWaitingForLanding)
+        if ((InFloor || wallController.InWall) && (isWaitingForLanding))
         {
             isWaitingForLanding = false;
             OnJustLanding?.Invoke(InFloor);
@@ -151,22 +134,6 @@ public class JumpController : MonoBehaviour
         }
 
 
-    }
-    private void GravityRegulator()
-    {
-        if (wallController.IsJumpingOfWall || glidingController.isGliding || playerController.IsClimbing)
-        {
-            return;
-        }
-
-        if (rb2d.linearVelocityY < 0 && !InFloor && !isGrappled)
-        {
-            rb2d.gravityScale = _initialGravityScale * gravityMultiplicator;
-        }
-        else
-        {
-            rb2d.gravityScale = _initialGravityScale;
-        }
     }
 
     private void OnDrawGizmos()
