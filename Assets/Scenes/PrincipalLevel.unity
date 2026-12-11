@@ -9371,7 +9371,7 @@ CompositeCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_GeometryType: 0
-  m_GenerationType: 0
+  m_GenerationType: 1
   m_EdgeRadius: 0
   m_ColliderPaths:
   - m_Collider: {fileID: 1028686302}
@@ -9385,14 +9385,10 @@ CompositeCollider2D:
       - X: 180000000
         Y: 90000000
   m_CompositePaths:
-    m_Paths:
-    - - {x: 17.999971, y: 9}
-      - {x: 17.999971, y: 15}
-      - {x: 17, y: 14.999971}
-      - {x: 17.000029, y: 9}
+    m_Paths: []
   m_VertexDistance: 0.0005
   m_OffsetDistance: 0.00005
-  m_UseDelaunayMesh: 0
+  m_UseDelaunayMesh: 1
   m_CompositeGameObject: {fileID: 1028686298}
 --- !u!19719996 &1028686302
 TilemapCollider2D:
@@ -9974,6 +9970,7 @@ Transform:
   - {fileID: 805304641}
   - {fileID: 1895758957}
   - {fileID: 984151642}
+  - {fileID: 1390276742}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &1241707012
@@ -10069,6 +10066,11 @@ MonoBehaviour:
   airBrakeAcceleration: 35
   airDeceleration: 1.2
   maxAirSpeed: 10
+  ladderDetector: {fileID: 1390276742}
+  boxDimensionLadder: {x: 0.25, y: -1.15}
+  ladderLayer:
+    serializedVersion: 2
+    m_Bits: 1024
   climbSpeed: 5
   boxCollider2D: {fileID: 1241707012}
 --- !u!114 &1241707015
@@ -10332,6 +10334,37 @@ MonoBehaviour:
   jumpController: {fileID: 1241707015}
   hook: {fileID: 1241707016}
   glidingSpeed: 2
+--- !u!1 &1390276741
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1390276742}
+  m_Layer: 6
+  m_Name: LadderDetector
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1390276742
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1390276741}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1241707011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1533420981
 GameObject:
   m_ObjectHideFlags: 0

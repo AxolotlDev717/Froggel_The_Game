@@ -74,7 +74,7 @@ public class JumpController : MonoBehaviour
         {
             RemainingExtraJump = extraJumps;
         }
-        if (Input.GetButtonDown("Jump"))
+        if (Input.GetButtonDown("Jump") && !playerController.IsClimbing)
         {
             JumpBufferCounter = jumpBufferTime;
         }

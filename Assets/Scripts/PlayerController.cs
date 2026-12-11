@@ -24,6 +24,7 @@ public class PlayerController : MonoBehaviour
     [Header("Atributos Escalera")]
     [SerializeField] private float climbSpeed;
     [SerializeField] private BoxCollider2D boxCollider2D;
+  
     private float _initialGravityScale;
     public bool IsClimbing { get; private set; }
 
@@ -59,10 +60,7 @@ public class PlayerController : MonoBehaviour
         {
             rb2d = GetComponent<Rigidbody2D>();
         }
-        if (boxCollider2D == null)
-        {
-            boxCollider2D = GetComponent<BoxCollider2D>();
-        }
+        
     }
     private void Start()
     {
@@ -131,7 +129,7 @@ public class PlayerController : MonoBehaviour
     {
         float deltaTime = Time.fixedDeltaTime;
         float velocityX = rb2d.linearVelocityX;
-        
+
         if (input.x != 0)
         {
             bool opposing = velocityX * input.x < 0;
