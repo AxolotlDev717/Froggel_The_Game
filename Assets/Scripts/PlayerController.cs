@@ -1,12 +1,10 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
     [Header("Referencias")]
     [SerializeField] private Rigidbody2D rb2d;
-    [SerializeField] private WallController wallController;
-    [SerializeField] private JumpController jumpController;
+    [SerializeField] private PlayerStateManager state;
 
 
     [Header("Atributos")]
@@ -18,27 +16,24 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float airBrakeAcceleration;
     [SerializeField] private float airDeceleration;
     [SerializeField] private float maxAirSpeed;
-    private bool isGrappled;
+    
     private bool isMomentumActive;
 
     [Header("Atributos Escalera")]
     [SerializeField] private float climbSpeed;
     [SerializeField] private BoxCollider2D boxCollider2D;
-    private float _initialGravityScale;
     public bool IsClimbing { get; private set; }
 
     private void OnEnable()
     {
-        GrapplingHook.OnIsGrappled += ChangeGrappledState;
         GrapplingHook.OnGrappleReleased += InMomentumTime;
-        JumpController.OnJustLanding += InFloor;
+        JumpController.OnGroundOrWallContact += InFloor;
     }
 
     private void OnDisable()
     {
-        GrapplingHook.OnIsGrappled -= ChangeGrappledState;
         GrapplingHook.OnGrappleReleased -= InMomentumTime;
-        JumpController.OnJustLanding -= InFloor;
+        JumpController.OnGroundOrWallContact -= InFloor;
     }
     private void InFloor(bool value)
     {
@@ -48,25 +43,12 @@ public class PlayerController : MonoBehaviour
     {
         isMomentumActive = value;
     }
-
-    private void ChangeGrappledState(bool value)
-    {
-        isGrappled = value;
-    }
     private void Awake()
     {
         if (rb2d == null)
         {
             rb2d = GetComponent<Rigidbody2D>();
         }
-        if (boxCollider2D == null)
-        {
-            boxCollider2D = GetComponent<BoxCollider2D>();
-        }
-    }
-    private void Start()
-    {
-        _initialGravityScale = rb2d.gravityScale;
     }
 
     void Update()
@@ -94,8 +76,8 @@ public class PlayerController : MonoBehaviour
 
     private void PlayerMovement()
     {
-        if (isGrappled || wallController.IsJumpingOfWall) return;
-        if (wallController.InWall) isMomentumActive = false;
+        if (state.IsGrappled || state.IsJumpingOfWall) return;
+        if (state.InWall) isMomentumActive = false;
         if (!isMomentumActive )
         {
             rb2d.linearVelocity = new Vector2(input.x * moveSpeed, rb2d.linearVelocityY);
@@ -103,7 +85,6 @@ public class PlayerController : MonoBehaviour
         }
 
         MoveOfGrapplingHook();
-
     }
 
     private void Climbing()
@@ -112,16 +93,14 @@ public class PlayerController : MonoBehaviour
         {
             Vector2 climbRate = new Vector2(rb2d.linearVelocityX, input.y * climbSpeed);
             rb2d.linearVelocity = climbRate;
-            rb2d.gravityScale = 0;
             IsClimbing = true;
         }
         else
         {
-            rb2d.gravityScale = _initialGravityScale;
             IsClimbing = false;
         }
 
-        if (jumpController.InFloor)
+        if (state.InFloor)
         {
             IsClimbing = false;
         }
@@ -131,7 +110,7 @@ public class PlayerController : MonoBehaviour
     {
         float deltaTime = Time.fixedDeltaTime;
         float velocityX = rb2d.linearVelocityX;
-        
+
         if (input.x != 0)
         {
             bool opposing = velocityX * input.x < 0;

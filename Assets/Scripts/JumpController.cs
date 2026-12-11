@@ -7,10 +7,7 @@ public class JumpController : MonoBehaviour
     [SerializeField] private Rigidbody2D rb2d;
     [SerializeField] private Transform floorDetector;
     [SerializeField] private LayerMask JumpLayer;
-    [SerializeField] private WallController wallController;
-    [SerializeField] private GlidingController glidingController;
-    [SerializeField] private PlayerController playerController;
-    private float _initialGravityScale;
+    [SerializeField] private PlayerStateManager state;
 
 
     [Header("Atributos")]
@@ -22,39 +19,34 @@ public class JumpController : MonoBehaviour
 
     [Range(0, 1)]
     [SerializeField] private float jumpMultiplier;
-    [SerializeField] private float gravityMultiplicator;
     [SerializeField] private float jumpBufferTime;
-    public float JumpBufferCounter { get; private set; }
-    private bool isGrappled;
+    private float JumpBufferCounter;
     private bool isWaitingForLanding;
 
+    [Header("Doble Salto")]
+    [SerializeField] private bool IsDoubleJumpActive;
     [SerializeField] private int extraJumps;
     public int RemainingExtraJump { get; private set; }
 
     private bool isJumping;
     public bool InFloor { get; private set; }
 
-    public static event Action<bool> OnJustLanding;
+    public static event Action<bool> OnGroundOrWallContact;
 
     private void OnEnable()
     {
-        GrapplingHook.OnIsGrappled += ChangeGrappledState;
         GrapplingHook.OnGrappleReleased += CheckGroundAfterRelease;
     }
 
     private void OnDisable()
     {
-        GrapplingHook.OnIsGrappled -= ChangeGrappledState;
         GrapplingHook.OnGrappleReleased -= CheckGroundAfterRelease;
     }
     private void CheckGroundAfterRelease(bool value)
     {
         isWaitingForLanding = value;
     }
-    private void ChangeGrappledState(bool value)
-    {
-        isGrappled = value;
-    }
+    
     private void Awake()
     {
         if (rb2d == null)
@@ -62,19 +54,17 @@ public class JumpController : MonoBehaviour
             rb2d = GetComponent<Rigidbody2D>();
         }
     }
-    void Start()
-    {
-        _initialGravityScale = rb2d.gravityScale;
-    }
 
     private void Update()
     {
         InFloor = Physics2D.OverlapBox(floorDetector.position, boxDimensions, 0f, JumpLayer);
-        if (InFloor || wallController.InWall)
+        if (InFloor || state.InWall)
         {
+            if (IsDoubleJumpActive)
             RemainingExtraJump = extraJumps;
+            else RemainingExtraJump = 0;
         }
-        if (Input.GetButtonDown("Jump"))
+        if (Input.GetButtonDown("Jump") && !state.IsClimbing)
         {
             JumpBufferCounter = jumpBufferTime;
         }
@@ -85,17 +75,13 @@ public class JumpController : MonoBehaviour
         PlayerJump();
         
         JumpBufferCounter = Mathf.Max(0f, JumpBufferCounter - Time.fixedDeltaTime);
-        
-        GravityRegulator();
     }
 
     private void PlayerJump()
     {
-        if (wallController.isSliding)
-        {
-            rb2d.gravityScale = _initialGravityScale;
+        if (state.IsSliding)
             return;
-        }
+
 
         CheckLanding();
 
@@ -104,10 +90,10 @@ public class JumpController : MonoBehaviour
 
     private void CheckLanding()
     {
-        if (InFloor && isWaitingForLanding)
+        if ((InFloor || state.InWall) && (isWaitingForLanding))
         {
             isWaitingForLanding = false;
-            OnJustLanding?.Invoke(InFloor);
+            OnGroundOrWallContact?.Invoke(InFloor);
         }
     }
 
@@ -151,22 +137,6 @@ public class JumpController : MonoBehaviour
         }
 
 
-    }
-    private void GravityRegulator()
-    {
-        if (wallController.IsJumpingOfWall || glidingController.isGliding || playerController.IsClimbing)
-        {
-            return;
-        }
-
-        if (rb2d.linearVelocityY < 0 && !InFloor && !isGrappled)
-        {
-            rb2d.gravityScale = _initialGravityScale * gravityMultiplicator;
-        }
-        else
-        {
-            rb2d.gravityScale = _initialGravityScale;
-        }
     }
 
     private void OnDrawGizmos()

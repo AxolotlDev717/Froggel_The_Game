@@ -8,15 +8,11 @@ public class GrapplingHook : MonoBehaviour
     [SerializeField] private LineRenderer rope;
     [SerializeField] private Rigidbody2D rb2d;
 
-
-
     [Header("Atributos")]
     [SerializeField] private float grappleLength;
     [SerializeField] private float grappleRange;
     [SerializeField] private float reelSpeed;
     [SerializeField] private float swingForce;
-
-    public static event Action<bool> OnIsGrappled;
     public static event Action<bool> OnGrappleReleased;
     private float horizontalInput;
     private Collider2D[] detected;
@@ -63,7 +59,6 @@ public class GrapplingHook : MonoBehaviour
                 if (detected != null && detected.Length > 0)
                 {
                     HookLogic();
-                    OnIsGrappled?.Invoke(IsGrappled);
 
                     isGrappleReleased = false;
                     OnGrappleReleased?.Invoke(isGrappleReleased);
@@ -79,7 +74,6 @@ public class GrapplingHook : MonoBehaviour
             detected = null;
 
             IsGrappled = false;
-            OnIsGrappled?.Invoke(IsGrappled);
 
             isGrappleReleased = true;
             OnGrappleReleased?.Invoke(isGrappleReleased);
