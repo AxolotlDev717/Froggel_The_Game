@@ -13,7 +13,8 @@ public class JumpController : MonoBehaviour
     [Header("Atributos")]
     [SerializeField] private float jumpForce;
     [SerializeField] private Vector2 boxDimensions;
-
+    [SerializeField] private float coyoteTime;
+    [SerializeField] private float coyoteTimeCounter;
 
     [Header("Salto Regulable")]
 
@@ -58,6 +59,15 @@ public class JumpController : MonoBehaviour
     private void Update()
     {
         InFloor = Physics2D.OverlapBox(floorDetector.position, boxDimensions, 0f, JumpLayer);
+        if (InFloor)
+        {
+            coyoteTimeCounter = coyoteTime;
+        }
+        else
+        {
+            coyoteTimeCounter -= Time.deltaTime;
+        }
+
         if (InFloor || state.InWall)
         {
             if (IsDoubleJumpActive)
@@ -99,9 +109,9 @@ public class JumpController : MonoBehaviour
 
     private void DoubleJumpLogic()
     {
-        if (JumpBufferCounter <= 0) return;
+        if (JumpBufferCounter <= 0 ) return;
 
-        if (InFloor)
+        if (coyoteTimeCounter > 0)
         {
             JumpLogic();
             return;
@@ -134,6 +144,7 @@ public class JumpController : MonoBehaviour
         {
             rb2d.linearVelocity = new Vector2(rb2d.linearVelocityX, rb2d.linearVelocityY * jumpMultiplier);
             isJumping = false;
+            coyoteTimeCounter = 0;
         }
 
 

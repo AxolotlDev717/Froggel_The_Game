@@ -22,5 +22,6 @@ public class PlayerStateManager : MonoBehaviour
 
     public bool IsGrappled => hook.IsGrappled;
 
+
     public bool ShouldUseNormalGravity => IsGrappled || InFloor || InWall || IsJumpingOfWall || IsSliding;
 }

@@ -51,4 +51,17 @@ public class GravityManager : MonoBehaviour
                 break;
         }
     }
+
+    public void TypeOfMoveMent(MovementMode mode)
+    {
+        switch (mode)
+        {
+            case MovementMode.Normal:
+                break;
+            case MovementMode.Grappling:
+                break;
+            case MovementMode.MomentumMode:
+                break;
+        }
+    }
 }

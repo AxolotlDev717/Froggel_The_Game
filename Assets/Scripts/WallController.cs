@@ -26,9 +26,9 @@ public class WallController : MonoBehaviour
     public bool IsSliding { get; private set; }
 
     private float xInput;
-    
+
     private bool isJumping;
-    
+
     private float slidingTimer;
 
     private void Awake()
@@ -48,29 +48,30 @@ public class WallController : MonoBehaviour
         {
             isJumping = true;
         }
-        if (!state.InFloor && InWall && xInput != 0 )   
+        if (!state.InFloor && InWall && xInput != 0)
         {
             IsSliding = true;
         }
     }
     private void FixedUpdate()
     {
-        
+
         InWall = Physics2D.OverlapBox(wallDetector.position, wallDetectorDimensions, 0f, JumpLayer);
 
         if (IsSliding && !state.InFloor)
         {
             slidingTimer += Time.fixedDeltaTime;
 
-            float normalizedTime = Mathf.Clamp01(slidingTimer/slidingTime);
+            float normalizedTime = Mathf.Clamp01(slidingTimer / slidingTime);
 
             float curveValue = slidingCurve.Evaluate(normalizedTime);
 
-            actualSlidingSpeed = Mathf.Lerp(0.5f , slidingSpeed, curveValue);
+            actualSlidingSpeed = Mathf.Lerp(0.5f, slidingSpeed, curveValue);
 
             rb2d.linearVelocity = new Vector2(rb2d.linearVelocityX, Mathf.Clamp(rb2d.linearVelocityY, -actualSlidingSpeed, float.MaxValue));
-        
-        }else
+
+        }
+        else
         {
             slidingTimer = 0f;
         }

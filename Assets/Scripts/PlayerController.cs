@@ -8,8 +8,14 @@ public class PlayerController : MonoBehaviour
 
 
     [Header("Atributos")]
-    [SerializeField] private float moveSpeed;
+    
     private Vector2 input;
+
+    [Header("Atributos Sprint")]
+    [SerializeField] private float moveSpeed;
+    [SerializeField] private float extraSpeed;
+
+
 
     [Header("Atributos de movimiento Post-gancho")]
     [SerializeField] private float airAcceleration;
